@@ -1,0 +1,35 @@
+name: Build VideoToMP3 APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v4
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Extract project
+        run: |
+          unzip VideoToMP3_Android_Studio_Project_v1.2_cloud_build.zip -d source
+
+      - name: Build APK
+        working-directory: source/VideoToMP3
+        run: gradle --no-daemon assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VideoToMP3-APK
+          path: source/VideoToMP3/app/build/outputs/apk/debug/app-debug.apk
